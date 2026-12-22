@@ -1,0 +1,92 @@
+openapi: 3.0.3
+info:
+  title: FakeXLab Fake Data API
+  description: >-
+    Free fake identity and address records for testing, QA and demos across
+    51 countries. No sign-up and no authentication. Fictional test data only;
+    never use it as real contact details.
+  version: 1.0.0
+  contact:
+    url: https://fakexlab.com/fake-data-api/
+servers:
+  - url: https://fakexlab.com
+paths:
+  /wp-json/fakexlab/v1/records:
+    get:
+      operationId: getRecords
+      summary: Get fake identity or address records
+      parameters:
+        - name: count
+          in: query
+          description: Number of records to return (values above 100 are capped at 100).
+          schema: {type: integer, minimum: 1, maximum: 100, default: 10}
+        - name: country
+          in: query
+          description: One of 51 supported countries (UK also accepts GB). An invalid country returns HTTP 400.
+          schema:
+            type: string
+            default: US
+            enum: [US, UK, GB, CA, AU, DE, IN, PK, BD, FR, ES, IT, NL, BE, CH, AT, IE, PT, SE, NO, DK, FI, PL, CZ, HU, GR, TR, AE, SA, QA, KW, EG, NG, KE, ZA, MA, DZ, GH, JP, KR, CN, SG, MY, ID, TH, VN, PH, NZ, BR, MX, AR, CL]
+        - name: type
+          in: query
+          description: identity (name, email, phone, username plus address) or address only.
+          schema: {type: string, enum: [identity, address], default: identity}
+        - name: gender
+          in: query
+          schema: {type: string, enum: [female, male]}
+        - name: age_min
+          in: query
+          schema: {type: integer, default: 18}
+        - name: age_max
+          in: query
+          schema: {type: integer, default: 75}
+        - name: seed
+          in: query
+          description: Any integer; the same seed returns the same records, for reproducible tests.
+          schema: {type: integer}
+        - name: inc
+          in: query
+          description: Comma-separated field names to include only, e.g. inc=full_name,email,city.
+          schema: {type: string}
+        - name: exc
+          in: query
+          description: Comma-separated field names to exclude, e.g. exc=password,avatar_color.
+          schema: {type: string}
+      responses:
+        '200':
+          description: Generated records. geo_coordinates always equals the same record's latitude and longitude.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count: {type: integer, example: 1}
+                  country: {type: string, example: US}
+                  records:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+                      properties:
+                        full_name: {type: string, example: Maya Richardson}
+                        first_name: {type: string}
+                        last_name: {type: string}
+                        gender: {type: string}
+                        date_of_birth: {type: string, format: date}
+                        age: {type: integer}
+                        email: {type: string}
+                        phone: {type: string}
+                        username: {type: string}
+                        street_address: {type: string}
+                        city: {type: string, example: Chicago}
+                        state: {type: string}
+                        zip_code: {type: string}
+                        country: {type: string, example: United States}
+                        latitude: {type: number, example: 41.8977}
+                        longitude: {type: number, example: -87.6432}
+                        geo_coordinates: {type: string, example: '41.8977, -87.6432'}
+                        timezone: {type: string, example: America/Chicago}
+        '400':
+          description: Invalid parameter, e.g. an unsupported country.
+        '429':
+          description: Free limit exceeded (60 requests per minute per IP).
